@@ -1,0 +1,51 @@
+{
+  "base_model": "models/Wan2.2-TI2V-5B",
+  "sft_checkpoint": "outputs/sft400_epoch2/step-400.safetensors",
+  "sft_status": "outputs/sft400_epoch2/run_status.json",
+  "train_manifest": "outputs/sft400_pilot/train.csv",
+  "val_manifest": "outputs/sft400_pilot/val.csv",
+  "data_root": "data/character/humanvid_ue",
+  "identity_disjoint_verified": false,
+  "online_smoke": {
+    "algorithm": "SDE-Flow-GRPO",
+    "conditioning": "first_frame_and_prompt",
+    "gpus": 1,
+    "height": 480,
+    "width": 832,
+    "frames": 49,
+    "denoise_steps": 12,
+    "groups": 2,
+    "samples_per_group": 4,
+    "concurrent_rollouts": 1,
+    "trainable": "dit_lora",
+    "lora_rank": 32,
+    "learning_rate": 0.00001,
+    "policy_ratio_clip": 0.2,
+    "reference_kl_coefficient": 0.01,
+    "fixed_sft_reference": true,
+    "requirements": [
+      "I2V-aware stochastic scheduler and matching transition log-prob replay",
+      "Exclude the conditioned first-frame latent from both noise and log-prob",
+      "Check sampled and replayed old-policy log-prob agree before any update",
+      "Reject invalid or zero-variance reward groups",
+      "Run sequential rollout, reward scoring and LoRA update"
+    ],
+    "backend_status": "single_gpu_smoke_passed"
+  },
+  "offline_dpo": {
+    "algorithm": "Flow-DPO",
+    "same_condition_for_pair": ["image", "prompt"],
+    "required_pair_fields": ["condition_id", "image", "prompt", "chosen_video", "rejected_video"],
+    "backend_status": "not_integrated"
+  },
+  "reward": {
+    "external_api_required": false,
+    "appearance_model": "posttrain/rewards/dinov2-small",
+    "appearance_measure": "Reference-to-generated embedding cosine in manually selected crop regions",
+    "motion_smoke_measure": "Frame differences within the crop; not an action-alignment score",
+    "drop_input_frame": true,
+    "motion_text_model": "KlingTeam/VideoReward",
+    "motion_text_status": "candidate_requires_separate_environment_and_validation",
+    "calibration_cases": ["correct_motion_same_character", "frozen_video", "identity_drift", "wrong_motion"]
+  }
+}
