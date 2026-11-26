@@ -1,0 +1,14 @@
+transformers==4.57.1
+accelerate==1.10.1
+peft==0.17.1
+huggingface-hub==0.36.2
+Pillow==12.3.0
+safetensors==0.8.0
+av==17.1.0
+imageio==2.38.0
+imageio-ffmpeg==0.8.1
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+modelscope==1.40.3
+pandas==2.2.3
+-e ./DiffSynth-Studio
