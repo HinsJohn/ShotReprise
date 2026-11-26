@@ -1,0 +1,25 @@
+{
+  "paths": {
+    "wan_model": "models/Wan2.2-TI2V-5B",
+    "qwen_model": "models/Qwen-Image-2.1",
+    "qwen_deps": ".deps/qwen21",
+    "diffsynth": "DiffSynth-Studio",
+    "checkpoint": "adapters/wan2.2-ti2v-5b-rl850.safetensors"
+  },
+  "presets": {
+    "batch": {
+      "resolution": "640x384",
+      "image_steps": 22,
+      "wan_steps": 18,
+      "max_openings": 2,
+      "max_renders": 2
+    },
+    "standard": {
+      "resolution": "832x480",
+      "image_steps": 28,
+      "wan_steps": 24,
+      "max_openings": 2,
+      "max_renders": 2
+    }
+  }
+}

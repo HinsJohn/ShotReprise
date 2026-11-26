@@ -1,0 +1,44 @@
+{
+  "base_model": "Wan-AI/Wan2.2-TI2V-5B",
+  "warm_start": "SFT260",
+  "pinned_updates": [500, 550, 650, 750, 850],
+  "algorithm": "SDE-Flow-GRPO",
+  "conditioning": "first_frame_and_prompt",
+  "gpus": 1,
+  "resolution": [832, 480],
+  "frames": 49,
+  "fps": 24,
+  "denoise_steps": 12,
+  "samples_per_group": 4,
+  "updates_per_group": 1,
+  "trainable": "dit_lora",
+  "lora_rank": 32,
+  "lora_target_modules": ["q", "k", "v", "o", "ffn.0", "ffn.2"],
+  "learning_rate": 0.00001,
+  "policy_ratio_clip": 0.2,
+  "reference_kl_coefficient": 0.01,
+  "fixed_sft_reference": true,
+  "cfg_scale": 1,
+  "noise_level": 0.7,
+  "replay_steps": [1, 5, 10],
+  "conditions": {
+    "total": 210,
+    "dual": 140,
+    "solo": 70
+  },
+  "reward": {
+    "up_to_rl500": "deepseek-flash",
+    "after_rl500": "deepseek-flash-quality",
+    "weights": {
+      "face_score": 0.25,
+      "action_score": 0.20,
+      "scene_score": 0.12,
+      "temporal_score": 0.15,
+      "color_score": 0.08,
+      "body_score": 0.15,
+      "detail_score": 0.05
+    },
+    "severe_body_penalty": 0.20,
+    "role_swap_penalty": 0.15
+  }
+}
