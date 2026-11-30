@@ -1,4 +1,4 @@
-<h1 align="center">Wan Video Agent</h1>
+<h1 align="center">RetakeLoop</h1>
 
 <p align="center"><strong>Reference-driven video generation with frame-level review and automatic GIF revision.</strong></p>
 
@@ -13,12 +13,12 @@
 
 ## Demo gallery
 
-| Two-character interaction | Low-light portrait | Animal micro-motion |
+| Photorealistic portrait | Low-light portrait | Animal micro-motion |
 | :---: | :---: | :---: |
-| [![Two friends exchanging smiles outdoors in autumn](docs/media/autumn-friends.jpg)](docs/media/autumn-friends.gif) | [![A Black man typing on a laptop in dim light](docs/media/night-laptop.jpg)](docs/media/night-laptop.gif) | [![A red fox pricking its ears in a forest clearing](docs/media/woodland-fox.jpg)](docs/media/woodland-fox.gif) |
-| **Autumn Friends** · One friend turns and they share a smile. | **Late-Night Typing** · Subtle hand motion in a fixed, low-light shot. | **Woodland Fox** · The ears perk up as the head turns slightly. |
+| [![A Black man holding a smartphone beside a pond](docs/media/phone-glance.jpg)](docs/media/phone-glance.gif) | [![A Black man typing on a laptop in dim light](docs/media/night-laptop.jpg)](docs/media/night-laptop.gif) | [![A red fox pricking its ears in a forest clearing](docs/media/woodland-fox.jpg)](docs/media/woodland-fox.gif) |
+| **Phone Glance** · A brief smile while holding a phone in a fixed outdoor shot. | **Late-Night Typing** · Subtle hand motion in a fixed, low-light shot. | **Woodland Fox** · The ears perk up as the head turns slightly. |
 
-Click a preview to open its GIF. All three clips were generated with RL850 and passed the agent's checks for appearance, action, visual quality, and loop continuity.
+Click a preview to open its GIF. Each clip uses the RL850 adapter with a first frame and a motion prompt.
 
 ## Agent-guided revision
 
@@ -38,17 +38,6 @@ flowchart LR
     D -- Revise motion or duration --> C
     D -- Regenerate first frame --> B
 ```
-
-## Evaluation
-
-Of 40 original GIFs, 33 were sent through one revision round. DeepSeek selected 23 revisions and retained 10 originals.
-
-| Same-round review of 33 GIFs | Original passes | Selected version passes |
-| --- | ---: | ---: |
-| Action completion | 12/33 | **25/33** |
-| Loop continuity | 5/33 | **8/33** |
-
-Across the full set, **all-check passes rose from 7/40 to 12/40**. These are model-judged results for this collection. Loop seams, fine hand motion, and multi-subject occlusion remain common failure modes. The matched RL550 and RL850 comparison is in the [Hugging Face evaluation report](https://huggingface.co/Hins763/wan2.2-ti2v-5b-rl850-lora/blob/main/evaluation.json).
 
 ## Quick start
 
@@ -112,7 +101,7 @@ Wan renders at 24 fps. The short and extended profiles use 49 and 81 source fram
 
 | Demo | Reference |
 | --- | --- |
-| Autumn Friends | Julio Lopez · [Pexels](https://www.pexels.com/photo/two-friends-smiling-outdoors-in-autumn-29711471/) |
+| Phone Glance | Existing project reference photo. Original source pending verification. |
 | Late-Night Typing | Theo Decker · [Pexels](https://www.pexels.com/photo/man-typing-on-his-laptop-5955108/) |
 | Woodland Fox | Rok Romih · [Pexels](https://www.pexels.com/photo/curious-red-fox-in-wild-nature-4382003/) |
 | Crochet Bear | Nikita Nikitin · [Pexels](https://www.pexels.com/photo/close-up-of-handmade-toys-11007818/) |
