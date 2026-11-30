@@ -1,61 +1,61 @@
 <h1 align="center">Wan Video Agent</h1>
 
-<p align="center"><strong>从角色参考图到可评审、可自动修订的动态 GIF</strong></p>
+<p align="center"><strong>Reference-driven video generation with frame-level review and automatic GIF revision.</strong></p>
 
 <p align="center">
-  <a href="#效果展示">效果展示</a> ·
-  <a href="#自动修订">修订对比</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="https://huggingface.co/Hins763/wan2.2-ti2v-5b-rl850-lora">Hugging Face · RL850 LoRA ↗</a>
+  <a href="#demo-gallery">Demo gallery</a> ·
+  <a href="#agent-guided-revision">Before and after</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://huggingface.co/Hins763/wan2.2-ti2v-5b-rl850-lora">RL850 LoRA on Hugging Face ↗</a>
 </p>
 
-用 **Qwen-Image-2.1** 根据参考图生成首帧，用 **Wan2.2-TI2V-5B + RL850 LoRA** 生成视频，再由 **DeepSeek Flash ReAct Agent** 检查角色、动作、画面和首尾。Agent 可引用具体帧来决定如何修改，并从原版和修订版中选片。
+**Qwen-Image-2.1** stages the opening frame from reference images. **Wan2.2-TI2V-5B with the RL850 LoRA** animates the shot. A **DeepSeek Flash ReAct agent** inspects sampled frames, chooses a targeted revision, and selects the stronger reviewed result.
 
-## 效果展示
+## Demo gallery
 
-| 双人互动 · 秋日好友 | 人物特写 · 夜间工作 | 动物微动作 · 林间红狐 |
+| Two-character interaction | Low-light portrait | Animal micro-motion |
 | :---: | :---: | :---: |
-| ![秋日中两人相视微笑](docs/media/autumn-friends.gif) | ![一位黑人男性侧身敲击笔记本键盘](docs/media/night-laptop.gif) | ![林间红狐竖起耳朵并轻转头](docs/media/woodland-fox.gif) |
-| 左侧人物转头，与右侧人物相视一笑。 | 低光侧脸，手指轻敲键盘，镜头固定。 | 耳朵和鼻尖轻动，毛色与环境稳定。 |
+| [![Two friends exchanging smiles outdoors in autumn](docs/media/autumn-friends.jpg)](docs/media/autumn-friends.gif) | [![A Black man typing on a laptop in dim light](docs/media/night-laptop.jpg)](docs/media/night-laptop.gif) | [![A red fox pricking its ears in a forest clearing](docs/media/woodland-fox.jpg)](docs/media/woodland-fox.gif) |
+| **Autumn Friends** · One friend turns and they share a smile. | **Late-Night Typing** · Subtle hand motion in a fixed, low-light shot. | **Woodland Fox** · The ears perk up as the head turns slightly. |
 
-这里展示的是使用 RL850 LoRA 的端到端生成样例，三个片段均通过本项目的四项模型评审。
+Click a preview to open its GIF. All three clips were generated with RL850 and passed the agent's checks for appearance, action, visual quality, and loop continuity.
 
-## 自动修订
+## Agent-guided revision
 
-同一只钩织熊、同一首帧和种子。原版里熊的整个身体转动，点头不清楚。DeepSeek 引用第 0、16、23 帧，决定保留首帧，改写提示词，让身体保持原位，只有头部完成低头和回正。复评后它选了新版。
+**Crochet Bear** · DeepSeek cited frames 0, 16, and 23 in the original, where the body shifted and the nod was unclear. It kept the first frame and seed, then rewrote the motion prompt to anchor the body and give the head a clear downward tilt and return. It selected the revised clip after a second review.
 
-| 修订前 · 身体转动，点头未完成 | 修订后 · 头部下倾并回正 |
+| Before · The body turns | After · The head nods and returns |
 | :---: | :---: |
-| ![钩织熊修订前](docs/media/crochet-bear-before.gif) | ![钩织熊修订后](docs/media/crochet-bear-revised.gif) |
-| 动作和首尾衔接未通过 | 动作、首尾衔接、形象及画面均通过复评 |
+| [![Crochet bear before revision, with its body turned](docs/media/crochet-bear-before.jpg)](docs/media/crochet-bear-before.gif) | [![Crochet bear after revision, with its head tilted](docs/media/crochet-bear-revised.jpg)](docs/media/crochet-bear-revised.gif) |
+| Action and loop checks failed. | All four checks passed on re-review. |
 
 ```mermaid
 flowchart LR
-    A[参考图与动作说明] --> B[Qwen 生成首帧]
-    B --> C[Wan + RL850 生成 GIF]
-    C --> D[DeepSeek 按帧复评]
-    D --> E[选中原版或修订版]
-    D -- 调整动作或时长 --> C
-    D -- 重做首帧 --> B
+    A[Reference images and motion brief] --> B[Qwen first frame]
+    B --> C[Wan plus RL850 renders GIF]
+    C --> D[DeepSeek frame-level review]
+    D --> E[Select original or revision]
+    D -- Revise motion or duration --> C
+    D -- Regenerate first frame --> B
 ```
 
-## 评测
+## Evaluation
 
-对原始 40 个案例中的 33 个待复核案例开展一轮修订。生成候选后，DeepSeek 选中 23 个修订版，保留 10 个原版。
+Of 40 original GIFs, 33 were sent through one revision round. DeepSeek selected 23 revisions and retained 10 originals.
 
-| 33 个案例，同一轮模型复评 | 原版通过 | 最终选版通过 |
+| Same-round review of 33 GIFs | Original passes | Selected version passes |
 | --- | ---: | ---: |
-| 动作完成度 | 12/33 | **25/33** |
-| 首尾衔接 | 5/33 | **8/33** |
+| Action completion | 12/33 | **25/33** |
+| Loop continuity | 5/33 | **8/33** |
 
-40 个案例的全项通过数由 **7 提升到 12**。这组数字反映整条 Agent 流程在这批案例上的表现。首尾跳变、精细动作和多角色互相遮挡仍是常见难点。Wan 检查点的配对结果见 [Hugging Face 评测汇总](https://huggingface.co/Hins763/wan2.2-ti2v-5b-rl850-lora/blob/main/evaluation.json)。
+Across the full set, **all-check passes rose from 7/40 to 12/40**. These are model-judged results for this collection. Loop seams, fine hand motion, and multi-subject occlusion remain common failure modes. The matched RL550 and RL850 comparison is in the [Hugging Face evaluation report](https://huggingface.co/Hins763/wan2.2-ti2v-5b-rl850-lora/blob/main/evaluation.json).
 
-## 快速开始
+## Quick start
 
-实测环境为 Linux、Python 3.10、PyTorch 2.6、CUDA 12.4 和一张 48 GB RTX 4090。Wan 与 Qwen 的本地基座目录实测合计约 64 GiB。
+The tested environment used Linux, Python 3.10, PyTorch 2.6, CUDA 12.4, and one 48 GB RTX 4090. The local Wan and Qwen base model directories totaled approximately 64 GiB.
 
 <details>
-<summary>展开完整环境安装命令</summary>
+<summary>Environment and base-model installation</summary>
 
 ```bash
 python3.10 -m venv .venv
@@ -69,11 +69,11 @@ hf download Wan-AI/Wan2.2-TI2V-5B --local-dir models/Wan2.2-TI2V-5B
 hf download Qwen/Qwen-Image-2.1 --local-dir models/Qwen-Image-2.1
 ```
 
-Qwen 的依赖加载在独立目录中。可在 [推理配置](configs/inference.json) 中调整模型和依赖路径。
+The Qwen dependencies load from a separate directory. Edit the [inference configuration](configs/inference.json) to point to your own model and dependency paths.
 
 </details>
 
-下载项目适配器和校验文件。私有预览期间，先用有该模型仓库访问权限的账号登录 Hugging Face CLI。
+Download the adapter and verify its checksum. During private review, use a Hugging Face account with access to the model repository.
 
 ```bash
 hf download Hins763/wan2.2-ti2v-5b-rl850-lora \
@@ -81,7 +81,7 @@ hf download Hins763/wan2.2-ti2v-5b-rl850-lora \
 (cd adapters && sha256sum -c SHA256SUMS.txt)
 ```
 
-设置 `DEEPSEEK_API_KEY` 环境变量后，传入自己的参考图。Agent 评审会向 DeepSeek 发送本轮所需的参考图或抽帧。
+Set `DEEPSEEK_API_KEY` in your environment and provide a reference image. The review step sends the relevant reference images or sampled frames to DeepSeek.
 
 ```bash
 python scripts/run_gif.py --preset batch \
@@ -91,32 +91,32 @@ python scripts/run_gif.py --preset batch \
   --initial-profile short --seed 42 --output runs/fox-gif
 ```
 
-已有首帧时，用 `--first-frame ./input/opening.png` 替换 `--reference` 和 `--opening`。多人按镜头左右顺序传入多个 `--reference`。输出目录里的 `trace.json` 记录了评审帧、改动和最终选片。
+To start from an existing keyframe, use `--first-frame ./input/opening.png` in place of `--reference` and `--opening`. For multiple subjects, list the references in left-to-right order. Each run writes frame evidence, revision choices, and the final selection to `trace.json`.
 
-| 预设 | 分辨率 | Qwen 首帧步数 | Wan 视频步数 |
-| --- | --- | ---: | ---: |
+| Preset | Resolution | Qwen steps | Wan steps |
+| --- | ---: | ---: | ---: |
 | `batch` | 640 × 384 | 22 | 18 |
 | `standard` | 832 × 480 | 28 | 24 |
 
-Wan 输出为 24 fps。短档和长档分别生成 49 帧与 81 帧视频，对应约 2 秒与 3.33 秒的 12 fps GIF。匹配检查点可在锁定参数下对比，已有 GIF 可用 `--resume-draft` 复评。
+Wan renders at 24 fps. The short and extended profiles use 49 and 81 source frames. GIFs export at 12 fps and run for approximately 2 and 3.33 seconds. Use `--resume-draft` to review an existing GIF or `--compare-checkpoint` for fixed-input checkpoint comparisons.
 
-## 项目结构
+## Repository guide
 
-- [Agent 与评审](agent/) 提供单人或多主体 GIF、双人 MP4、帧证据和 `revise_gif`。
-- [Wan 推理](inference/) 提供独立的 I2V、LoRA 加载和 MP4 导出。
-- [后训练](posttrain/) 包含人脸加权 SFT、SDE-Flow-GRPO 和质量奖励。
-- [运行手册](docs/运行手册.md) 说明双人视频和批量复评，[训练记录](docs/训练记录.md) 说明权重血缘和训练设置。
+- [Agent and review](agent/) includes single- and multi-subject GIFs, two-character MP4, and frame-level revision.
+- [Wan inference](inference/) includes direct image-to-video inference, LoRA loading, and MP4 export.
+- [Post-training](posttrain/) includes face-weighted SFT, SDE-Flow-GRPO, and the quality reward.
+- [Operations guide](docs/operations.md) and [training notes](docs/training.md) cover batch review, training settings, and checkpoint lineage.
 
 <details>
-<summary>展示素材来源与上游许可</summary>
+<summary>Demo credits and upstream terms</summary>
 
-| 展示 | 参考素材 |
+| Demo | Reference |
 | --- | --- |
-| 秋日好友 | Julio Lopez · [Pexels](https://www.pexels.com/photo/two-friends-smiling-outdoors-in-autumn-29711471/) |
-| 夜间工作 | Theo Decker · [Pexels](https://www.pexels.com/photo/man-typing-on-his-laptop-5955108/) |
-| 林间红狐 | Rok Romih · [Pexels](https://www.pexels.com/photo/curious-red-fox-in-wild-nature-4382003/) |
-| 钩织熊 | Nikita Nikitin · [Pexels](https://www.pexels.com/photo/close-up-of-handmade-toys-11007818/) |
+| Autumn Friends | Julio Lopez · [Pexels](https://www.pexels.com/photo/two-friends-smiling-outdoors-in-autumn-29711471/) |
+| Late-Night Typing | Theo Decker · [Pexels](https://www.pexels.com/photo/man-typing-on-his-laptop-5955108/) |
+| Woodland Fox | Rok Romih · [Pexels](https://www.pexels.com/photo/curious-red-fox-in-wild-nature-4382003/) |
+| Crochet Bear | Nikita Nikitin · [Pexels](https://www.pexels.com/photo/close-up-of-handmade-toys-11007818/) |
 
-展示文件为以这些素材为参考的生成 GIF。上游限制见 [Pexels License](https://www.pexels.com/license/)、[Wan2.2 模型卡](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) 和 [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)。
+The GIFs are generated examples conditioned on those references. Applicable upstream terms are available in the [Pexels License](https://www.pexels.com/license/), the [Wan2.2 model card](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B), and the [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE).
 
 </details>
