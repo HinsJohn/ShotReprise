@@ -1,6 +1,6 @@
-<h1 align="center">RetakeLoop</h1>
+<h1 align="center">ShotReprise</h1>
 
-<p align="center"><strong>Reference-driven video generation with frame-level review and automatic GIF revision.</strong></p>
+<p align="center"><strong>A video agent that reviews and revises its own shots.</strong></p>
 
 <p align="center">
   <a href="#demo-gallery">Demo gallery</a> ·
